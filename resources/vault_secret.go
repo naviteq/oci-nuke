@@ -10,7 +10,6 @@ import (
 	"github.com/ekristen/libnuke/pkg/registry"
 	"github.com/ekristen/libnuke/pkg/resource"
 	"github.com/ekristen/libnuke/pkg/types"
-	"github.com/oracle/oci-go-sdk/v65/common"
 	"github.com/oracle/oci-go-sdk/v65/vault"
 
 	"github.com/naviteq/oci-nuke/pkg/ocinuke"
@@ -159,11 +158,7 @@ func (r *VaultSecret) SafetyTags() (freeform, defined map[string]string, created
 // Remove schedules the deletion with an explicit TimeOfDeletion, never the SDK's 30-day default.
 // Once it lands, the next re-list sees PENDING_DELETION and Filter() converges the item.
 func (r *VaultSecret) Remove(ctx context.Context) error {
-	days := r.deletionWindowDays
-	if days < secretDeletionWindowFloorDays {
-		days = secretDeletionWindowFloorDays
-	}
-	timeOfDeletion := common.SDKTime{Time: time.Now().Add(time.Duration(days) * 24 * time.Hour)}
+	timeOfDeletion := scheduledDeletionTime(time.Now(), r.deletionWindowDays, secretDeletionWindowFloorDays)
 
 	_, err := r.client.ScheduleSecretDeletion(ctx, vault.ScheduleSecretDeletionRequest{
 		SecretId: r.secret.Id,

@@ -10,7 +10,6 @@ import (
 	"github.com/ekristen/libnuke/pkg/registry"
 	"github.com/ekristen/libnuke/pkg/resource"
 	"github.com/ekristen/libnuke/pkg/types"
-	"github.com/oracle/oci-go-sdk/v65/common"
 	"github.com/oracle/oci-go-sdk/v65/keymanagement"
 
 	"github.com/naviteq/oci-nuke/pkg/ocinuke"
@@ -147,12 +146,7 @@ func (r *KmsKey) SafetyTags() (freeform, defined map[string]string, createdAt ti
 // before Remove() is ever reached, so no redundant already-scheduled check is added here, mirroring
 // Vault.Remove()'s own precedent.
 func (r *KmsKey) Remove(ctx context.Context) error {
-	days := r.deletionWindowDays
-	if days < vaultDeletionWindowFloorDays {
-		days = vaultDeletionWindowFloorDays
-	}
-	deletionWindow := time.Duration(days) * 24 * time.Hour
-	timeOfDeletion := common.SDKTime{Time: time.Now().Add(deletionWindow)}
+	timeOfDeletion := scheduledDeletionTime(time.Now(), r.deletionWindowDays, vaultDeletionWindowFloorDays)
 
 	_, err := r.client.ScheduleKeyDeletion(ctx, keymanagement.ScheduleKeyDeletionRequest{
 		KeyId: r.key.Id,

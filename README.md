@@ -129,6 +129,11 @@ and OKE/load-balancer/NAT-gateway cleanup inside it can take minutes. Enabling t
 (180, at the fixed 5-second run-sleep interval) already satisfies this floor; lowering it below
 the floor while `--delete-compartments` is set refuses the run before any API call.
 
+A delete that OCI answers with 409 is retried by the queue once per round, not by the SDK
+underneath it, so a round stays close to the run-sleep interval and the budget above is real
+wall-clock time. A resource that stays in 409 longer than that, such as a security list still
+attached to a protected subnet, ends the run as a leftover instead of holding it open.
+
 The target compartment and its whole in-scope subtree are deleted **bottom-up, deepest-first** —
 every descendant compartment's own removal completes (or exhausts its retry budget) before the
 next level up is even attempted, and the operator's original target is always last. This means a
