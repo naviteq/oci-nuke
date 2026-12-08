@@ -757,8 +757,7 @@ func runPipeline(ctx context.Context, provider ocicommon.ConfigurationProvider, 
 		return &ExitError{Code: ExitRefused, Err: fmt.Errorf("tenancy gate: %w", err)}
 	}
 
-	retryPolicy := ocicommon.DefaultRetryPolicy()
-	clientCache := clients.New(provider, retryPolicy)
+	clientCache := clients.New(provider, clients.RetryPolicy())
 
 	validatedRegions, homeRegion, err := resolveHomeRegion(ctx, provider, clientCache, cfg)
 	if err != nil {

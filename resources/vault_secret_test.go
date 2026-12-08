@@ -151,7 +151,7 @@ func TestVaultSecret_Remove_SchedulesWithTheWindow(t *testing.T) {
 		}
 		req := stub.scheduled[0]
 		got := req.TimeOfDeletion.Sub(before)
-		want := time.Duration(tc.want) * 24 * time.Hour
+		want := expectedDeletionWindow(tc.want)
 		if *req.SecretId != testResourceOCID || got < want || got > want+time.Minute {
 			t.Errorf("days=%d: scheduled %s for %v ahead, want %s for %v", tc.days, *req.SecretId, got, testResourceOCID, want)
 		}

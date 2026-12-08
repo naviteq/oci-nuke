@@ -10,7 +10,6 @@ import (
 	"github.com/ekristen/libnuke/pkg/registry"
 	"github.com/ekristen/libnuke/pkg/resource"
 	"github.com/ekristen/libnuke/pkg/types"
-	"github.com/oracle/oci-go-sdk/v65/common"
 	"github.com/oracle/oci-go-sdk/v65/keymanagement"
 
 	"github.com/naviteq/oci-nuke/pkg/ocinuke"
@@ -195,12 +194,7 @@ func (r *Vault) SafetyTags() (freeform, defined map[string]string, createdAt tim
 // list this explicitly as unnecessary, mirroring MountTarget/RetentionRule's own precedent of no
 // redundant in-Remove() state check).
 func (r *Vault) Remove(ctx context.Context) error {
-	days := r.deletionWindowDays
-	if days < vaultDeletionWindowFloorDays {
-		days = vaultDeletionWindowFloorDays
-	}
-	deletionWindow := time.Duration(days) * 24 * time.Hour
-	timeOfDeletion := common.SDKTime{Time: time.Now().Add(deletionWindow)}
+	timeOfDeletion := scheduledDeletionTime(time.Now(), r.deletionWindowDays, vaultDeletionWindowFloorDays)
 
 	_, err := r.client.ScheduleVaultDeletion(ctx, keymanagement.ScheduleVaultDeletionRequest{
 		VaultId: r.vault.Id,

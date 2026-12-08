@@ -112,8 +112,8 @@ func TestKmsKey_Remove_ExplicitTimeOfDeletion(t *testing.T) {
 		{name: "negative clamps to floor", deletionWindowDays: -3, wantDays: vaultDeletionWindowFloorDays},
 		{name: "below-floor 3 days clamps to floor", deletionWindowDays: 3, wantDays: vaultDeletionWindowFloorDays},
 		{name: "below-floor 6 days clamps to floor", deletionWindowDays: 6, wantDays: vaultDeletionWindowFloorDays},
-		{name: "explicit 14 days honored exactly", deletionWindowDays: 14, wantDays: 14},
-		{name: "explicit 30 days honored exactly", deletionWindowDays: 30, wantDays: 30},
+		{name: "explicit 14 days honored, inside the bounds", deletionWindowDays: 14, wantDays: 14},
+		{name: "explicit 30 days honored, inside the bounds", deletionWindowDays: 30, wantDays: 30},
 	}
 
 	for _, tc := range tests {
@@ -139,7 +139,7 @@ func TestKmsKey_Remove_ExplicitTimeOfDeletion(t *testing.T) {
 				t.Fatal("ScheduleKeyDeletionDetails.TimeOfDeletion is nil, want an explicit value")
 			}
 
-			wantWindow := time.Duration(tc.wantDays) * 24 * time.Hour
+			wantWindow := expectedDeletionWindow(tc.wantDays)
 			minWant := before.Add(wantWindow).Add(-time.Second)
 			maxWant := after.Add(wantWindow).Add(time.Second)
 			got := req.TimeOfDeletion.Time
